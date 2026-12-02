@@ -17,6 +17,13 @@ from types import SimpleNamespace
 import gradio as gr
 import pandas as pd
 
+try:                                        # Hugging Face ZeroGPU: the GPU is attached only inside @spaces.GPU functions
+    import spaces
+    GPU = spaces.GPU(duration=120)
+except ImportError:                         # local / CPU: no-op decorator
+    def GPU(f):
+        return f
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 LOCK = threading.Lock()                     # one digitization at a time (memory)
@@ -33,6 +40,20 @@ def models():
     return _M
 
 
+@GPU
+def digitize_one(p, out, stem, layout, decoder):
+    """Runs on the GPU (ZeroGPU) or locally. Writes <stem>_digitized.json + _geometry.npz; returns small, picklable info."""
+    M = models()
+    a = SimpleNamespace(image=p, out=os.path.join(out, f"{stem}_digitized.json"), layout=layout, model="finetuned",
+                        reference=None, decoder=decoder, device="auto", resolution="auto",
+                        save_geometry=os.path.join(out, f"{stem}_geometry.npz"), no_plot=True, no_postproc=False, full_grid=False)
+    t0 = time.time()
+    with LOCK:
+        doc, _, _ = M["DZ"].run(a)
+    return dict(json=a.out, geometry=a.save_geometry, seconds=round(time.time() - t0, 1),
+                layout=doc["layout"]["template"], device=doc["model"]["device"])
+
+
 def find_original(stem, folder):
     for s in ("", "_original", "_true_signal", "_signal"):
         for e in (".json", ".hea", ".csv"):
@@ -45,7 +66,8 @@ def find_original(stem, folder):
 def run(ecg_files, orig_files, layout, decoder, progress=gr.Progress()):
     if not ecg_files:
         raise gr.Error("Upload at least one ECG image or PDF.")
-    M = models()
+    from ecg_compare.dice import dice_check
+    from ecg_compare.cli import run_comparison
     work = tempfile.mkdtemp(prefix="ecgapp_")
     ind, outd = os.path.join(work, "in"), os.path.join(work, "results")
     os.makedirs(ind); os.makedirs(outd)
@@ -56,24 +78,19 @@ def run(ecg_files, orig_files, layout, decoder, progress=gr.Progress()):
     for i, p in enumerate(imgs):
         stem = os.path.splitext(os.path.basename(p))[0]
         orig = find_original(stem, ind)
-        progress(i / len(imgs), desc=f"[{i + 1}/{len(imgs)}] digitizing {os.path.basename(p)} on {M['hw']['device'].upper()}...")
+        progress(i / len(imgs), desc=f"[{i + 1}/{len(imgs)}] digitizing {os.path.basename(p)}...")
         out = os.path.join(outd, stem); os.makedirs(out, exist_ok=True)
-        a = SimpleNamespace(image=p, out=os.path.join(out, f"{stem}_digitized.json"), layout=layout, model="finetuned",
-                            reference=None, decoder=decoder, device="auto", resolution="auto",
-                            save_geometry=os.path.join(out, f"{stem}_geometry.npz"), no_plot=True, no_postproc=False, full_grid=False)
         row = dict(file=os.path.basename(p), original=os.path.basename(orig) if orig else "", status="ok")
         try:
-            t0 = time.time()
-            with LOCK:
-                doc, _, _ = M["DZ"].run(a)
-            row["seconds"] = round(time.time() - t0, 1)
-            D = M["dice"](a.save_geometry, out, stem, verbose=False)["summary"]
-            row.update(layout=doc["layout"]["template"], dice=D["dice"], dice_grade=D["grade"], peak_recall=D["peak_recall"],
+            r = digitize_one(p, out, stem, layout, decoder)
+            row.update(seconds=r["seconds"], device=r["device"])
+            D = dice_check(r["geometry"], out, stem, verbose=False)["summary"]
+            row.update(layout=r["layout"], dice=D["dice"], dice_grade=D["grade"], peak_recall=D["peak_recall"],
                        poor_leads=" ".join(D["poor_leads"]))
             gallery.append((os.path.join(out, f"{stem}_dice_overlay.png"),
                             f"{stem}: Dice {D['dice']} ({D['grade']}) - red trace on the image, blue = missed ink"))
             if orig:
-                S = M["snr"](orig, a.out, out, stem, verbose=False)["summary"]
+                S = run_comparison(orig, r["json"], out, stem, verbose=False)["summary"]
                 row.update(mean_snr_db=S["mean_snr_db"], snr_grade=S["grade"], amplitude_ratio=S["mean_amplitude_ratio"],
                            worst_lead=S["worst_lead"])
                 gallery.append((os.path.join(out, f"{stem}_overlay.png"),
@@ -112,7 +129,7 @@ with gr.Blocks(title="ECG Digitizer Tester", theme=gr.themes.Soft()) as demo:
                               info="tricog = ReMeDi/Tricog (2.4 s columns); standard = other machines (2.5 s)")
             decoder = gr.Radio(["gated", "colmean"], value="gated", label="Decoder", info="gated = peak fix (recommended)")
             btn = gr.Button("▶ Digitize and check", variant="primary")
-            gr.Markdown("CPU (free tier): about 2–4 min per ECG. Dice ≥ 0.97 good · SNR > 10 dB good.")
+            gr.Markdown("GPU (ZeroGPU): about 20–60 s per ECG; CPU: about 2–4 min. Dice ≥ 0.97 good · SNR > 10 dB good.")
     summary = gr.Dataframe(label="Summary (one row per ECG)", wrap=True)
     gallery = gr.Gallery(label="Overlays", columns=2, height="auto")
     with gr.Row():
