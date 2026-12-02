@@ -1,0 +1,78 @@
+{
+  "_doc": "Layout templates. windows[lead] = list of [start_s, end_s] spans where that lead is PRINTED on the page (time relative to the start of the reference record). A lead is scored only over the union of its windows. span_s = time covered by the full printed strip width (used to map tools whose output time axis is 'fraction of strip width'). Verified against generator NaN masks (Challenge sets) and PAIRING_REPORT (Tricog); see EVAL_README.md.",
+
+  "challenge_3x4_II": {
+    "description": "ECG-Image-Kit / Challenge 2024 default: 3x4, 2.5 s columns on a shared time axis, lead II rhythm strip 0-10 s. 25 mm/s, 10 mm/mV. Also ECG-Image-Database D0/D1 (same generator).",
+    "span_s": 10.0, "speed_mm_s": 25, "gain_mm_mV": 10,
+    "windows": {
+      "I": [[0.0, 2.5]], "II": [[0.0, 2.5], [0.0, 10.0]], "III": [[0.0, 2.5]],
+      "aVR": [[2.5, 5.0]], "aVL": [[2.5, 5.0]], "aVF": [[2.5, 5.0]],
+      "V1": [[5.0, 7.5]], "V2": [[5.0, 7.5]], "V3": [[5.0, 7.5]],
+      "V4": [[7.5, 10.0]], "V5": [[7.5, 10.0]], "V6": [[7.5, 10.0]]
+    }
+  },
+
+  "challenge_3x4_V1": {
+    "description": "ECG-Image-Kit --full_mode V1: 3x4 with 2.5 s columns, V1 rhythm strip 0-10 s (test_layouts/3x4_fullV1).",
+    "span_s": 10.0, "speed_mm_s": 25, "gain_mm_mV": 10,
+    "windows": {
+      "I": [[0.0, 2.5]], "II": [[0.0, 2.5]], "III": [[0.0, 2.5]],
+      "aVR": [[2.5, 5.0]], "aVL": [[2.5, 5.0]], "aVF": [[2.5, 5.0]],
+      "V1": [[5.0, 7.5], [0.0, 10.0]], "V2": [[5.0, 7.5]], "V3": [[5.0, 7.5]],
+      "V4": [[7.5, 10.0]], "V5": [[7.5, 10.0]], "V6": [[7.5, 10.0]]
+    }
+  },
+
+  "challenge_6x2_gen": {
+    "description": "ECG-Image-Kit --num_columns 2 (NON-clinical generator quirk, DATA_PREP_REPORT s7.6): BOTH columns show 0-5 s; plus lead II rhythm strip 0-10 s (full width = 10 s). A clinically-correct tool places column-2 leads at 5-10 s, so for template-mode conversion predicted non-rhythm samples at t >= 5 s are folded back by 5 s (fold_nonrhythm_s).",
+    "span_s": 10.0, "speed_mm_s": 25, "gain_mm_mV": 10, "fold_nonrhythm_s": 5.0, "rhythm_leads": ["II"],
+    "windows": {
+      "I": [[0.0, 5.0]], "II": [[0.0, 5.0], [0.0, 10.0]], "III": [[0.0, 5.0]],
+      "aVR": [[0.0, 5.0]], "aVL": [[0.0, 5.0]], "aVF": [[0.0, 5.0]],
+      "V1": [[0.0, 5.0]], "V2": [[0.0, 5.0]], "V3": [[0.0, 5.0]],
+      "V4": [[0.0, 5.0]], "V5": [[0.0, 5.0]], "V6": [[0.0, 5.0]]
+    }
+  },
+
+  "challenge_12x1": {
+    "description": "ECG-Image-Kit --num_columns 1: every lead 0-10 s (13 rows incl. a duplicate II strip).",
+    "span_s": 10.0, "speed_mm_s": 25, "gain_mm_mV": 10,
+    "windows": {
+      "I": [[0.0, 10.0]], "II": [[0.0, 10.0]], "III": [[0.0, 10.0]],
+      "aVR": [[0.0, 10.0]], "aVL": [[0.0, 10.0]], "aVF": [[0.0, 10.0]],
+      "V1": [[0.0, 10.0]], "V2": [[0.0, 10.0]], "V3": [[0.0, 10.0]],
+      "V4": [[0.0, 10.0]], "V5": [[0.0, 10.0]], "V6": [[0.0, 10.0]]
+    }
+  },
+
+  "tricog_3x4_II_2p4": {
+    "description": "Tricog/ReMeDi report (PAIRING_REPORT s2-3): 3x4 with 2.4 s columns on a shared time axis (separator bars at x=720/1440/2160 px = 2.4/4.8/7.2 s at 300 px/s), lead II rhythm strip 0-9.6 s (last 0.4 s of the 10 s JSON not printed). 25 mm/s, 10 mm/mV.",
+    "span_s": 9.6, "speed_mm_s": 25, "gain_mm_mV": 10,
+    "windows": {
+      "I": [[0.0, 2.4]], "II": [[0.0, 2.4], [0.0, 9.6]], "III": [[0.0, 2.4]],
+      "aVR": [[2.4, 4.8]], "aVL": [[2.4, 4.8]], "aVF": [[2.4, 4.8]],
+      "V1": [[4.8, 7.2]], "V2": [[4.8, 7.2]], "V3": [[4.8, 7.2]],
+      "V4": [[7.2, 9.6]], "V5": [[7.2, 9.6]], "V6": [[7.2, 9.6]]
+    }
+  },
+
+  "ahus_cabrera_limb_6x1_50mm": {
+    "description": "ECG-Image-Database D2 (Ahus, SCHILLER thermal) limb page (_l*): 6 rows x 1 column in Cabrera order aVL, I, -aVR, II, aVF, III, each 0-5 s at 50 mm/s, 10 mm/mV. NOTE: the page prints -aVR; the reference is +aVR (a tool that labels the -aVR trace as aVR will score negative r on aVR).",
+    "span_s": 5.0, "speed_mm_s": 50, "gain_mm_mV": 10,
+    "windows": {
+      "I": [[0.0, 5.0]], "II": [[0.0, 5.0]], "III": [[0.0, 5.0]],
+      "aVR": [[0.0, 5.0]], "aVL": [[0.0, 5.0]], "aVF": [[0.0, 5.0]],
+      "V1": [], "V2": [], "V3": [], "V4": [], "V5": [], "V6": []
+    }
+  },
+
+  "ahus_precordial_6x1_50mm": {
+    "description": "ECG-Image-Database D2 (Ahus) precordial page (_p*): 6 rows x 1 column V1-V6, each 0-5 s at 50 mm/s, 10 mm/mV.",
+    "span_s": 5.0, "speed_mm_s": 50, "gain_mm_mV": 10,
+    "windows": {
+      "I": [], "II": [], "III": [], "aVR": [], "aVL": [], "aVF": [],
+      "V1": [[0.0, 5.0]], "V2": [[0.0, 5.0]], "V3": [[0.0, 5.0]],
+      "V4": [[0.0, 5.0]], "V5": [[0.0, 5.0]], "V6": [[0.0, 5.0]]
+    }
+  }
+}

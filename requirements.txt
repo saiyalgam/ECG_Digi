@@ -1,0 +1,21 @@
+# Local ECG digitizer: tested versions (same as the ECG server). Python 3.11 or 3.12.
+# Windows: plain `pip install -r requirements.txt` installs the CPU build of PyTorch.
+# NVIDIA GPU (optional): see README.md "GPU" for the one extra command (CUDA build of torch/torchvision).
+torch==2.7.1
+torchvision==0.22.1
+numpy==2.3.5
+scipy==1.18.1
+opencv-python-headless==5.0.0.93
+pillow==12.3.0
+pymupdf==1.28.2
+matplotlib==3.11.2
+PyYAML==6.0.2
+yacs==0.1.8
+scikit-image==0.26.0
+scikit-learn==1.9.1
+networkx==3.7
+torch-tps==1.2.2
+wfdb==4.3.1
+pandas==3.0.6
+psutil==7.2.2
+tqdm==4.70.1
