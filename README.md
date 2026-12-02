@@ -3,13 +3,15 @@ title: ECG Digitizer Tester
 emoji: 🫀
 colorFrom: red
 colorTo: blue
-sdk: docker
-app_port: 7860
+sdk: gradio
+sdk_version: 5.29.0
+python_version: "3.12"
+app_file: app_gradio.py
 pinned: false
 ---
-<!-- The block above is read by Hugging Face Spaces (Docker). GitHub shows it as a small table; leave it. -->
+<!-- The block above is read by Hugging Face Spaces (Gradio SDK). GitHub shows it as a small table; leave it. -->
 
-> **Web app:** `streamlit run app.py` (see DEPLOY.md). **Command line:** `run_batch.py` / `run_test.py` (below).
+> **Web app:** `python app_gradio.py` (Gradio, used on Hugging Face) or `streamlit run app.py` (see DEPLOY.md). **Command line:** `run_batch.py` / `run_test.py` (below).
 
 # ECG digitizer: local standalone package (v4)
 

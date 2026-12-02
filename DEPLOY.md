@@ -55,7 +55,10 @@ The model needs PyTorch, 110 MB of weights and **about 6 GB RAM per ECG**.
 | Streamlit Community Cloud | ❌ | about 1–3 GB RAM: the model is killed |
 | Vercel | ❌ for the model | serverless Python is capped at about 250 MB bundle, 1–3 GB RAM and short timeouts, with no GPU. It can host only a static front end that calls a backend (EC2/HF) through an API. |
 
-### 3a. Hugging Face Spaces (recommended cloud option)
+### 3a. Hugging Face Spaces (recommended cloud option, free Gradio SDK)
+The Space uses **`app_gradio.py`**. Docker Spaces are paid, so we use the free Gradio SDK; the README header already says `sdk: gradio`. Create the Space with **SDK: Gradio → Blank**, hardware **CPU basic (free)**. The login user name is `tester`, and the password is the `ECG_APP_PASSWORD` secret. The steps below are otherwise unchanged; ignore the Docker wording.
+
+
 1. On huggingface.co, go to **New → Space**:
    - SDK: **Docker** (blank template);
    - hardware: **CPU basic (free)**;

@@ -1,8 +1,9 @@
 # Local ECG digitizer: tested versions (same as the ECG server). Python 3.11 or 3.12.
-# Windows: plain `pip install -r requirements.txt` installs the CPU build of PyTorch.
+# Installs the CPU build of PyTorch (Windows/Linux; also what Hugging Face Spaces uses). macOS: remove the two '+cpu' tags.
 # NVIDIA GPU (optional): see README.md "GPU" for the one extra command (CUDA build of torch/torchvision).
-torch==2.7.1
-torchvision==0.22.1
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch==2.7.1+cpu
+torchvision==0.22.1+cpu
 numpy==2.3.5
 scipy==1.18.1
 opencv-python-headless==5.0.0.93
